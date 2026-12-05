@@ -74,7 +74,15 @@ img { max-width: 100%; display: block; }
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
   padding-top: 32px; padding-bottom: 32px;
 }
-.logo { font-family: var(--serif); font-size: 24px; font-weight: 400; color: var(--text); text-decoration: none; }
+.logo { display: inline-flex; align-items: center; gap: 14px; color: var(--text); text-decoration: none; }
+.logo:hover { color: var(--text); }
+.logo__mark { width: 58px; height: auto; flex: none; color: var(--accent); fill: var(--accent-dark); overflow: visible; }
+.logo__mark path { transition: stroke-dashoffset .9s var(--ease, ease); stroke-dasharray: 202; stroke-dashoffset: 0; }
+.logo:hover .logo__mark path { animation: retrace 1.1s var(--ease, ease); }
+@keyframes retrace { from { stroke-dashoffset: 202; } to { stroke-dashoffset: 0; } }
+.logo__text { display: flex; flex-direction: column; line-height: 1.1; }
+.logo__name { font-family: var(--serif); font-size: 24px; font-weight: 400; }
+.logo__sub { font-size: 13px; color: var(--accent); margin-top: 3px; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; }
 .site-nav a { color: var(--muted); text-decoration: none; }
 .site-nav a:hover { color: var(--accent); }
@@ -283,7 +291,7 @@ img { max-width: 100%; display: block; }
   .timeline li { padding-top: 32px; padding-bottom: 32px; }
   .timeline__year { flex-basis: 100%; }
   .timeline__path { stroke-width: 3.5; }
-  .site-nav { gap: 18px; }
+  .site-nav { gap: 14px; font-size: 15px; }
   .hero__photo { box-shadow: 14px 14px 0 var(--shadow); margin: 0 14px 14px 0; }
 }
 
