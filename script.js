@@ -20,15 +20,24 @@
     return node;
   }
 
-  // Turn a list of points into one smooth curve (Catmull-Rom → Bézier).
+  // Turn a list of points into one smooth curve. This is "centripetal"
+  // Catmull-Rom, which stays smooth even where points are spaced unevenly
+  // (the plain version makes sharp kinks there).
   function smooth(pts, from, to) {
     var d = '';
+    function dist(p, q) { return Math.pow(Math.hypot(q[0] - p[0], q[1] - p[1]), 0.5) || 1e-4; }
     for (var i = from; i < to; i++) {
       var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ',' +
-           c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+      var d1 = i === 0 ? 0 : dist(p0, p1), d2 = dist(p1, p2), d3 = pts[i + 2] ? dist(p2, p3) : 0;
+      var c1 = [], c2 = [];
+      for (var k = 0; k < 2; k++) {
+        c1[k] = d1 ? (d1 * d1 * p2[k] - d2 * d2 * p0[k] + (2 * d1 * d1 + 3 * d1 * d2 + d2 * d2) * p1[k]) / (3 * d1 * (d1 + d2))
+                   : p1[k] + (p2[k] - p1[k]) / 3;
+        c2[k] = d3 ? (d3 * d3 * p1[k] - d2 * d2 * p3[k] + (2 * d3 * d3 + 3 * d3 * d2 + d2 * d2) * p2[k]) / (3 * d3 * (d3 + d2))
+                   : p2[k] - (p2[k] - p1[k]) / 3;
+      }
+      d += ' C' + c1[0].toFixed(1) + ',' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ',' +
+           c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
     }
     return d;
   }
@@ -61,25 +70,28 @@
     }
     function between(a, b) { return a + (b - a) * rand(); }
 
-    // A loop like a single hand-drawn stroke: swing out, curl back over itself,
-    // drop into a wide bowl, then carry on down. dir = which side it curls to.
-    function loop(mx, my, r, dir) {
-      return [
-        [mx + dir * r * 1.0, my - r * 1.4],   // sweep in from one side
-        [mx - dir * r * 0.2, my + r * 0.6],   // cut down across the middle
-        [mx - dir * r * 1.0, my - r * 0.2],   // swing out the other way
-        [mx - dir * r * 0.3, my - r * 1.3],   // over the top
-        [mx + dir * r * 0.4, my - r * 0.4],   // back down, crossing itself
-        [mx - dir * r * 0.1, my + r * 2.3]    // and on into a wide bowl
-      ];
+    // A smooth, round loop like a single hand-drawn stroke (a stretched cycloid,
+    // the path a point on a rolling wheel traces). It comes in from one side,
+    // curls all the way round in a clean circle, and carries on down.
+    // dir = 1 curls to the right, -1 to the left. r = how big the circle is.
+    function loop(cx, cy, r, dir) {
+      var a = r / 4.2;                     // how far it travels down per turn (smaller = rounder)
+      var out = [];
+      for (var k = 0; k <= 36; k++) {
+        var t = -Math.PI + (2 * Math.PI * k) / 36;
+        out.push([cx + dir * r * Math.cos(t), cy + a * t - r * Math.sin(t)]);
+      }
+      return out;
     }
 
     // Decide up front which gaps get a loop: two or three, never two in a row.
     var gaps = anchors.length - 1;
     var loopAt = {};
     var wanted = Math.min(gaps, gaps >= 4 ? 2 + (rand() < 0.4 ? 1 : 0) : 1);
-    for (var tries = 0, placed = 0; placed < wanted && tries < 50; tries++) {
+    var minGap = wide ? 190 : 150;          // a loop needs room; skip short gaps
+    for (var tries = 0, placed = 0; placed < wanted && tries < 80; tries++) {
       var g = Math.floor(rand() * gaps);
+      if (anchors[g + 1] - anchors[g] < minGap) continue;
       if (loopAt[g] || loopAt[g - 1] || loopAt[g + 1]) continue;
       loopAt[g] = true; placed++;
     }
@@ -87,6 +99,7 @@
     var span = maxX - minX;
     var pts = [[minX + span * between(0.15, 0.4), anchors[0] - 90]];
     var anchorIndex = [];
+    var loopDir = 1;                       // first loop curls right
     anchors.forEach(function (ay, i) {
       anchorIndex.push(pts.length);
       pts.push([X, ay]);
@@ -94,10 +107,12 @@
 
       var gap = anchors[i + 1] - ay;
       if (loopAt[i]) {
-        var r = wide ? Math.min(between(34, 46), gap * 0.22) : between(11, 14);
-        var dir = rand() < 0.5 ? -1 : 1;
-        var mx = between(minX + r * 1.15, maxX - r * 1.15);
-        pts = pts.concat(loop(mx, ay + gap * between(0.42, 0.55), r, dir));
+        var r = wide ? Math.min(between(44, 54), gap * 0.24) : between(14, 17);
+        // The line enters and leaves on one side and the circle swings out to the other:
+        // a right-curling loop enters on the left, a left-curling one on the right.
+        var cx = loopDir > 0 ? minX + r + between(2, 10) : maxX - r - between(2, 10);
+        pts = pts.concat(loop(cx, ay + gap * between(0.46, 0.56), r, loopDir));
+        loopDir = -loopDir;                // next loop curls the other way
       } else {
         // A single lazy sweep out towards the far edge and back.
         pts.push([minX + span * between(0.0, 0.3), ay + gap * between(0.4, 0.6)]);
