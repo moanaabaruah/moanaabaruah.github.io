@@ -205,6 +205,8 @@
     '.timeline > li',
     '.strengths > .strength',
     '.cards > .card',
+    '.recap__intro > *',
+    '.recap__body > *',
     '.focus__main > *',
     '.focus__side > .fact',
     '.contact > *',
