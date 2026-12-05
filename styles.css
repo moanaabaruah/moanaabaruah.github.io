@@ -121,6 +121,32 @@ img { max-width: 100%; display: block; }
 }
 .quote__label { font-size: 16px; color: var(--muted); }
 
+/* ---------- Focus band (dark, full width) ---------- */
+
+.focus-band { background: var(--accent-dark); color: var(--bg); }
+.focus-band__inner { padding-top: 120px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 72px; }
+.focus-band__head { display: flex; flex-direction: column; gap: 20px; }
+.focus-band__title {
+  max-width: 860px; font-family: var(--serif); font-weight: 400;
+  font-size: 58px; line-height: 1.06; letter-spacing: -0.01em;
+}
+.focus-band__lead { max-width: 580px; font-size: 19px; color: rgba(255, 251, 234, .8); }
+
+.interests { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px; }
+.interest { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid rgba(255, 251, 234, .3); }
+.interest h3 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.1; color: #F7E6A6; }
+.interest p { color: rgba(255, 251, 234, .82); }
+
+.approach { display: flex; flex-direction: column; gap: 16px; }
+.approach__title { font-size: 16px; font-weight: 500; color: rgba(255, 251, 234, .75); }
+.approach__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.approach__list li {
+  padding: 10px 20px; border-radius: 999px; font-size: 16px;
+  border: 1px solid rgba(255, 251, 234, .35);
+  transition: background-color .2s ease, color .2s ease;
+}
+.approach__list li:hover { background: var(--bg); color: var(--accent-dark); }
+
 /* ---------- Timeline ---------- */
 
 /* The timeline sits to the right of its own margin, where the loopy line lives */
@@ -188,6 +214,10 @@ img { max-width: 100%; display: block; }
 
 .education { list-style: none; padding: 0; }
 
+.offclock { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 19px; }
+.offclock li { padding-left: 22px; position: relative; }
+.offclock li::before { content: ""; position: absolute; left: 0; top: .7em; width: 10px; height: 1.5px; background: var(--accent); }
+
 /* ---------- Contact ---------- */
 
 .contact { padding-top: 120px; padding-bottom: 120px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
@@ -213,6 +243,9 @@ img { max-width: 100%; display: block; }
   .section--tint, .quote { padding-top: 64px; padding-bottom: 64px; }
   .section-title, .contact .section-title { font-size: 32px; }
   .quote blockquote { font-size: 24px; }
+  .focus-band__inner { padding-top: 80px; padding-bottom: 80px; gap: 48px; }
+  .focus-band__title { font-size: 38px; }
+  .interest h3 { font-size: 34px; }
   .timeline { padding-left: 64px; }
   .timeline li { padding-top: 32px; padding-bottom: 32px; }
   .timeline__year { flex-basis: 100%; }

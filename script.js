@@ -198,6 +198,9 @@
      ------------------------------------------------------------ */
   var groups = [
     '.quote > *',
+    '.focus-band__head > *',
+    '.interests > .interest',
+    '.approach',
     '.section-head > *',
     '.timeline > li',
     '.strengths > .strength',
