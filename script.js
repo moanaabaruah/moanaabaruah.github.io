@@ -40,9 +40,12 @@
     var items = timeline.querySelectorAll(':scope > li');
     if (!items.length) return;
 
+    // The line lives in the timeline's left margin, never behind the text.
     // Layout positions (offsetTop), so the slide-in animation doesn't throw them off.
-    var wide = timeline.clientWidth > 640;
-    var X = 16;                       // where the dots sit, just left of each year
+    var margin = parseFloat(getComputedStyle(timeline).paddingLeft) || 0;
+    var wide = margin > 90;
+    var minX = 6, maxX = margin - 20;
+    var X = maxX - 8;                 // dots sit near the inner edge, level with each year
     var anchors = [];
     items.forEach(function (li) {
       var year = li.querySelector('.timeline__year');
@@ -50,8 +53,39 @@
       anchors.push(li.offsetTop + year.offsetTop + lh / 2);
     });
 
-    // Points the line passes through: a dot at each year, a loop in between.
-    var pts = [[X, anchors[0] - 48]];
+    // "Random" but the same on every visit, so the drawing never jumps around.
+    var seed = 7;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    function between(a, b) { return a + (b - a) * rand(); }
+
+    // A loop like a single hand-drawn stroke: swing out, curl back over itself,
+    // drop into a wide bowl, then carry on down. dir = which side it curls to.
+    function loop(mx, my, r, dir) {
+      return [
+        [mx + dir * r * 1.0, my - r * 1.4],   // sweep in from one side
+        [mx - dir * r * 0.2, my + r * 0.6],   // cut down across the middle
+        [mx - dir * r * 1.0, my - r * 0.2],   // swing out the other way
+        [mx - dir * r * 0.3, my - r * 1.3],   // over the top
+        [mx + dir * r * 0.4, my - r * 0.4],   // back down, crossing itself
+        [mx - dir * r * 0.1, my + r * 2.3]    // and on into a wide bowl
+      ];
+    }
+
+    // Decide up front which gaps get a loop: two or three, never two in a row.
+    var gaps = anchors.length - 1;
+    var loopAt = {};
+    var wanted = Math.min(gaps, gaps >= 4 ? 2 + (rand() < 0.4 ? 1 : 0) : 1);
+    for (var tries = 0, placed = 0; placed < wanted && tries < 50; tries++) {
+      var g = Math.floor(rand() * gaps);
+      if (loopAt[g] || loopAt[g - 1] || loopAt[g + 1]) continue;
+      loopAt[g] = true; placed++;
+    }
+
+    var span = maxX - minX;
+    var pts = [[minX + span * between(0.15, 0.4), anchors[0] - 90]];
     var anchorIndex = [];
     anchors.forEach(function (ay, i) {
       anchorIndex.push(pts.length);
@@ -59,21 +93,18 @@
       if (i === anchors.length - 1) return;
 
       var gap = anchors[i + 1] - ay;
-      var r = wide ? Math.min(28, gap * 0.12) : 9;
-      var mx = wide ? X + 34 + (i % 2 ? 46 : 8) : X + 2;   // desktop loops wander across the column
-      var my = ay + gap * 0.55;
-      // ease out from the dot, curl round, cross back over, carry on down
-      pts.push(
-        [mx - r * 0.6, my - r * 2.4],
-        [mx + r * 0.4, my + r * 0.6],
-        [mx + r * 1.5, my],
-        [mx + r * 0.9, my - r * 1.0],
-        [mx + r * 0.0, my - r * 0.7],
-        [mx - r * 0.3, my + r * 1.6]
-      );
+      if (loopAt[i]) {
+        var r = wide ? Math.min(between(34, 46), gap * 0.22) : between(11, 14);
+        var dir = rand() < 0.5 ? -1 : 1;
+        var mx = between(minX + r * 1.15, maxX - r * 1.15);
+        pts = pts.concat(loop(mx, ay + gap * between(0.42, 0.55), r, dir));
+      } else {
+        // A single lazy sweep out towards the far edge and back.
+        pts.push([minX + span * between(0.0, 0.3), ay + gap * between(0.4, 0.6)]);
+      }
     });
     var last = anchors[anchors.length - 1];
-    pts.push([X, last + 56]);
+    pts.push([minX + span * between(0.1, 0.4), last + 80]);
 
     var svg = el('svg', { 'class': 'timeline__line', 'aria-hidden': 'true', focusable: 'false' });
     var d = 'M' + pts[0][0] + ',' + pts[0][1] + smooth(pts, 0, pts.length - 1);

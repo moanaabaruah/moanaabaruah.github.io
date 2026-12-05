@@ -129,30 +129,29 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Timeline ---------- */
 
-.timeline { list-style: none; padding: 0; position: relative; }
+/* The timeline sits to the right of its own margin, where the loopy line lives */
+.timeline { list-style: none; padding: 0 0 0 168px; position: relative; }
 .timeline li {
   position: relative; z-index: 1;
   display: flex; flex-wrap: wrap; gap: 12px 48px;
   padding: 40px 0;
 }
 .timeline__year {
-  flex: 0 0 220px; padding-left: 44px;
+  flex: 0 0 180px;
   font-family: var(--serif); font-size: 26px; color: var(--accent);
-  /* a soft halo so the year stays readable where the line passes behind it */
-  text-shadow: 0 0 8px var(--bg), 0 0 3px var(--bg), 0 0 1px var(--bg);
 }
 
-/* The loopy line (drawn by script.js) */
+/* The loopy line (drawn by script.js), inspired by a single hand-drawn stroke */
 .timeline__line {
   position: absolute; inset: 0; width: 100%; height: 100%;
   overflow: visible; pointer-events: none; z-index: 0;
 }
 .timeline__path {
-  fill: none; stroke: var(--accent); stroke-opacity: .5;
-  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: var(--accent-dark);
+  stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
 }
-.timeline__dot { fill: var(--accent); stroke: var(--bg); stroke-width: 4; paint-order: stroke; }
-.timeline__dot--future { fill: var(--bg); stroke: var(--faint); stroke-width: 1.75; }
+.timeline__dot { fill: var(--accent-dark); stroke: var(--bg); stroke-width: 4; paint-order: stroke; }
+.timeline__dot--future { fill: var(--bg); stroke: var(--accent-dark); stroke-width: 3; }
 .timeline__body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .timeline__body h3 { font-size: 19px; font-weight: 600; }
 .timeline__body p { color: var(--muted); }
@@ -220,8 +219,10 @@ img { max-width: 100%; display: block; }
   .section--tint, .quote { padding-top: 64px; padding-bottom: 64px; }
   .section-title, .contact .section-title { font-size: 32px; }
   .quote blockquote { font-size: 24px; }
-  .timeline li { padding-left: 44px; padding-top: 32px; padding-bottom: 32px; }
-  .timeline__year { flex-basis: 100%; padding-left: 0; }
+  .timeline { padding-left: 64px; }
+  .timeline li { padding-top: 32px; padding-bottom: 32px; }
+  .timeline__year { flex-basis: 100%; }
+  .timeline__path { stroke-width: 3.5; }
   .site-nav { gap: 18px; }
 }
 
