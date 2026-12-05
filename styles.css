@@ -16,6 +16,7 @@
   --bg: #FFFBEA;            /* very light yellow page background */
   --surface: #FFFDF5;       /* cards and tags, a touch lighter than the page */
 
+  --butter: #F7E6A6;        /* light yellow accent */
   --shadow: var(--accent);  /* the bold offset "undershadow" colour */
   --serif: "DM Serif Display", Georgia, serif;          /* headings */
   --sans: "DM Sans", system-ui, -apple-system, sans-serif; /* text */
@@ -148,7 +149,7 @@ img { max-width: 100%; display: block; }
 
 .interests { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px; }
 .interest { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid rgba(255, 251, 234, .3); }
-.interest h3 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.1; color: #F7E6A6; }
+.interest h3 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.1; color: var(--butter); }
 .interest p { color: rgba(255, 251, 234, .82); }
 
 .approach { display: flex; flex-direction: column; gap: 16px; }
@@ -157,10 +158,10 @@ img { max-width: 100%; display: block; }
 .approach__list li {
   padding: 10px 20px; border-radius: 999px; font-size: 16px;
   border: 1.5px solid rgba(255, 251, 234, .7);
-  box-shadow: 4px 4px 0 #F7E6A6;
+  box-shadow: 4px 4px 0 var(--butter);
   transition: background-color .2s ease, color .2s ease, transform .25s var(--ease), box-shadow .25s var(--ease);
 }
-.approach__list li:hover { background: var(--bg); color: var(--accent-dark); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #F7E6A6; }
+.approach__list li:hover { background: var(--bg); color: var(--accent-dark); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--butter); }
 
 /* ---------- Timeline ---------- */
 
@@ -185,7 +186,7 @@ img { max-width: 100%; display: block; }
   fill: none; stroke: var(--accent-dark);
   stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
 }
-.timeline__dot { fill: var(--accent-dark); stroke: var(--bg); stroke-width: 4; paint-order: stroke; }
+.timeline__dot { fill: var(--butter); stroke: var(--accent-dark); stroke-width: 3; }
 .timeline__dot--future { fill: var(--bg); stroke: var(--accent-dark); stroke-width: 3; }
 .timeline__body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .timeline__body h3 { font-size: 20px; font-weight: 500; }
@@ -251,7 +252,7 @@ img { max-width: 100%; display: block; }
 .recap__body { flex: 1.4 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
 .recap__label { font-family: var(--serif); font-size: 30px; color: var(--accent); }
 .recap__group { display: flex; flex-direction: column; gap: 10px; }
-.recap__group h3 { font-size: 18px; font-weight: 600; }
+.recap__group h3 { font-size: 18px; font-weight: 600; align-self: flex-start; padding: 2px 10px; margin-left: -10px; border-radius: 6px; background: var(--butter); }
 
 .dash-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
 .dash-list li { padding-left: 22px; position: relative; }
@@ -394,3 +395,31 @@ img { max-width: 100%; display: block; }
   .js .strength.reveal::before { transform: none !important; }
   .js .timeline__dot { opacity: 1 !important; transform: none !important; }
 }
+
+/* ---------- Light yellow accents ---------- */
+
+::selection { background: var(--butter); color: var(--text); }
+
+/* Highlighter swipe behind a key word in a heading */
+.mark {
+  padding: 0 .06em;
+  background-image: linear-gradient(var(--butter), var(--butter));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% .5em;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.js .hero__title .mark { animation: swipe .9s var(--ease) .7s both; }
+.js .reveal .mark { background-size: 0 .5em; transition: background-size .9s var(--ease) calc(var(--delay, 0s) + .35s); }
+.js .reveal.is-visible .mark { background-size: 100% .5em; }
+@keyframes swipe { from { background-size: 0 .5em; } to { background-size: 100% .5em; } }
+
+.card__badge { background: var(--butter); color: var(--accent-dark); border: 1.5px solid var(--accent-dark); }
+.btn--ghost:hover { background: var(--butter); }
+.tags li:hover { background: var(--butter); }
+
+/* Contact: a full light yellow band */
+.contact-band { background: var(--butter); border-top: 2px solid var(--accent-dark); border-bottom: 2px solid var(--accent-dark); }
+.contact-band .contact p { color: var(--text); }
+.contact-band .btn--ghost:hover { background: var(--bg); }
