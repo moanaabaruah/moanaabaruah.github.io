@@ -16,6 +16,7 @@
   --bg: #FFFBEA;            /* very light yellow page background */
   --surface: #FFFDF5;       /* cards and tags, a touch lighter than the page */
 
+  --shadow: var(--accent);  /* the bold offset "undershadow" colour */
   --serif: "DM Serif Display", Georgia, serif;          /* headings */
   --sans: "DM Sans", system-ui, -apple-system, sans-serif; /* text */
 }
@@ -88,8 +89,8 @@ img { max-width: 100%; display: block; }
 }
 .btn--primary { background: var(--accent); color: #fff; }
 .btn--primary:hover { background: var(--accent-dark); color: #fff; }
-.btn--ghost { border: 1px solid var(--line-strong); color: var(--text); }
-.btn--ghost:hover { border-color: var(--accent); color: var(--text); }
+.btn--ghost { border: 1.5px solid var(--accent-dark); color: var(--text); background: var(--surface); }
+.btn--ghost:hover { color: var(--text); }
 
 /* ---------- Hero ---------- */
 
@@ -110,6 +111,10 @@ img { max-width: 100%; display: block; }
 .hero__photo {
   flex: 0 1 360px; max-width: 360px; aspect-ratio: 1 / 1;
   overflow: hidden; background: var(--photo-bg);
+  /* a solid block offset behind the photo, no blur */
+  border: 2px solid var(--accent-dark);
+  box-shadow: 22px 22px 0 var(--shadow);
+  margin: 0 22px 22px 0;
 }
 .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 
@@ -143,10 +148,11 @@ img { max-width: 100%; display: block; }
 .approach__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
 .approach__list li {
   padding: 10px 20px; border-radius: 999px; font-size: 16px;
-  border: 1px solid rgba(255, 251, 234, .35);
-  transition: background-color .2s ease, color .2s ease;
+  border: 1.5px solid rgba(255, 251, 234, .7);
+  box-shadow: 4px 4px 0 #F7E6A6;
+  transition: background-color .2s ease, color .2s ease, transform .25s var(--ease), box-shadow .25s var(--ease);
 }
-.approach__list li:hover { background: var(--bg); color: var(--accent-dark); }
+.approach__list li:hover { background: var(--bg); color: var(--accent-dark); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #F7E6A6; }
 
 /* ---------- Timeline ---------- */
 
@@ -191,10 +197,11 @@ img { max-width: 100%; display: block; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
 .card {
   display: flex; flex-direction: column; gap: 10px;
-  padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  padding: 32px; border: 1.5px solid var(--accent-dark); border-radius: 12px; background: var(--surface);
+  box-shadow: 7px 7px 0 var(--shadow);
 }
 .card__meta { font-size: 15px; color: var(--accent); }
-.card--current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.card--current { border-width: 2px; box-shadow: 7px 7px 0 var(--accent-dark); }
 .card__badge {
   display: inline-block; margin-right: 6px; padding: 2px 10px; border-radius: 999px;
   background: var(--accent); color: #fff; font-size: 13px; font-weight: 500;
@@ -216,7 +223,7 @@ img { max-width: 100%; display: block; }
 .fact h3 { font-size: 16px; font-weight: 500; color: var(--accent); }
 
 .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.tags li { padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.tags li { padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--accent-dark); box-shadow: 3px 3px 0 var(--shadow); font-size: 14px; }
 
 .education { list-style: none; padding: 0; }
 
@@ -277,6 +284,7 @@ img { max-width: 100%; display: block; }
   .timeline__year { flex-basis: 100%; }
   .timeline__path { stroke-width: 3.5; }
   .site-nav { gap: 18px; }
+  .hero__photo { box-shadow: 14px 14px 0 var(--shadow); margin: 0 14px 14px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -339,10 +347,11 @@ img { max-width: 100%; display: block; }
 .js .strength.reveal::before { transform: scaleX(0); }
 .js .strength.reveal.is-visible::before { transform: scaleX(1); }
 
-/* Hover: buttons lift */
-.btn { transition: background-color .2s ease, border-color .2s ease, transform .25s var(--ease), box-shadow .25s var(--ease); }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -10px rgba(47, 74, 102, .45); }
-.btn:active { transform: translateY(0); box-shadow: none; }
+/* Buttons sit on a solid offset shadow: hover lifts them off it, a click presses them down into it */
+.btn { box-shadow: 4px 4px 0 var(--accent-dark); transition: background-color .2s ease, border-color .2s ease, transform .25s var(--ease), box-shadow .25s var(--ease); }
+.btn--primary { border: 1.5px solid var(--accent-dark); }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--accent-dark); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--accent-dark); transition-duration: .08s; }
 
 /* Hover: nav links get a sliding underline */
 .site-nav a { position: relative; padding-bottom: 2px; transition: color .2s ease; }
@@ -353,20 +362,17 @@ img { max-width: 100%; display: block; }
 }
 .site-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 
-/* Hover: cards float up */
+/* Hover: cards lift off their shadow */
 .card { transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s ease; }
-.card:hover {
-  transform: translateY(-4px);
-  border-color: var(--line-strong);
-  box-shadow: 0 18px 36px -22px rgba(38, 48, 59, .35);
-}
+.card:hover { transform: translate(-3px, -3px); box-shadow: 10px 10px 0 var(--shadow); }
+.card--current:hover { box-shadow: 10px 10px 0 var(--accent-dark); }
 /* keep the reveal and the hover from fighting over transform */
 .js .card.reveal { transition: opacity .8s var(--ease) var(--delay, 0s), transform .8s var(--ease) var(--delay, 0s), box-shadow .35s var(--ease), border-color .35s ease; }
-.js .card.reveal.is-visible:hover { transform: translateY(-4px); transition-delay: 0s; }
+.js .card.reveal.is-visible:hover { transform: translate(-3px, -3px); transition-delay: 0s; }
 
 /* Hover: skill tags warm up */
-.tags li { transition: background-color .2s ease, border-color .2s ease, transform .2s var(--ease); }
-.tags li:hover { background: var(--photo-bg); border-color: var(--line-strong); transform: translateY(-1px); }
+.tags li { transition: background-color .2s ease, transform .2s var(--ease), box-shadow .2s var(--ease); }
+.tags li:hover { background: var(--photo-bg); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
 
 /* Photo frame: slow, gentle drift */
 @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
