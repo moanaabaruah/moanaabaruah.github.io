@@ -20,24 +20,26 @@
     return node;
   }
 
-  // Turn a list of points into one smooth curve. This is "centripetal"
-  // Catmull-Rom, which stays smooth even where points are spaced unevenly
-  // (the plain version makes sharp kinks there).
+  // Turn a list of points into one smooth curve. Each point carries the
+  // direction the line is travelling there (default: straight down), and each
+  // piece of curve leaves and arrives in exactly that direction, so the joins
+  // between waves and loops never form a corner.
   function smooth(pts, from, to) {
     var d = '';
-    function dist(p, q) { return Math.pow(Math.hypot(q[0] - p[0], q[1] - p[1]), 0.5) || 1e-4; }
+    function dir(p) {
+      if (p.length < 4) return [0, 1];
+      var len = Math.hypot(p[2], p[3]) || 1;
+      return [p[2] / len, p[3] / len];
+    }
     for (var i = from; i < to; i++) {
-      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      var d1 = i === 0 ? 0 : dist(p0, p1), d2 = dist(p1, p2), d3 = pts[i + 2] ? dist(p2, p3) : 0;
-      var c1 = [], c2 = [];
-      for (var k = 0; k < 2; k++) {
-        c1[k] = d1 ? (d1 * d1 * p2[k] - d2 * d2 * p0[k] + (2 * d1 * d1 + 3 * d1 * d2 + d2 * d2) * p1[k]) / (3 * d1 * (d1 + d2))
-                   : p1[k] + (p2[k] - p1[k]) / 3;
-        c2[k] = d3 ? (d3 * d3 * p1[k] - d2 * d2 * p3[k] + (2 * d3 * d3 + 3 * d3 * d2 + d2 * d2) * p2[k]) / (3 * d3 * (d3 + d2))
-                   : p2[k] - (p2[k] - p1[k]) / 3;
-      }
-      d += ' C' + c1[0].toFixed(1) + ',' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ',' +
-           c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+      var p1 = pts[i], p2 = pts[i + 1];
+      var t1 = dir(p1), t2 = dir(p2);
+      var L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      var k = L < 30 ? L / 3 : L * 0.4;    // tight inside loops, a little looser on long sweeps
+      var c1x = p1[0] + t1[0] * k, c1y = p1[1] + t1[1] * k;
+      var c2x = p2[0] - t2[0] * k, c2y = p2[1] - t2[1] * k;
+      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ',' +
+           c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
     }
     return d;
   }
@@ -79,7 +81,10 @@
       var out = [];
       for (var k = 0; k <= 36; k++) {
         var t = -Math.PI + (2 * Math.PI * k) / 36;
-        out.push([cx + dir * r * Math.cos(t), cy + a * t - r * Math.sin(t)]);
+        out.push([
+          cx + dir * r * Math.cos(t), cy + a * t - r * Math.sin(t),
+          -dir * r * Math.sin(t), a - r * Math.cos(t)       // direction of travel here
+        ]);
       }
       return out;
     }
